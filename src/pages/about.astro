@@ -2,17 +2,25 @@
 import experiences from "../collections/experiences.json";
 import AboutExperience from "../components/about-experience.astro";
 import PageHeading from "../components/page-heading.astro";
+import { Image } from "astro:assets";
+import aboutImage from "../assets/images/about.jpg";
 import Layout from "../layouts/main.astro";
 ---
 
-<Layout title="About Me">
+<Layout title="About Me" description="About Jo: background, career goals, and experience as a DevOps, backend, and web developer.">
   <section class="relative z-20 max-w-2xl mx-auto my-12 px-7 lg:px-0">
     <PageHeading
       title="About Me"
       description="Hi ❤️‍🔥, I'm Jo, a student from Bekasi, Indonesia, aspiring to become an expert software developer. I'm passionate about building new products and learning new technologies."
     />
 
-    <img src="/assets/images/about.jpg" class="relative z-30 w-full my-10 rounded-xl" />
+    <Image
+      src={aboutImage}
+      alt="Illustrated portrait of Jo in a batik shirt, framed by a glowing halo"
+      widths={[672, 1344]}
+      sizes="(min-width: 768px) 672px, 100vw"
+      class="relative z-30 w-full h-auto my-10 rounded-xl"
+    />
 
     <h2 class="mb-2 text-2xl font-bold dark:text-neutral-200">Short Bio</h2>
     <p
@@ -41,7 +49,7 @@ My ultimate goal is to master the realms of DevOps and Software Engineering, tur
         experiences.map((experience, loop) => {
           return (
             <>
-              {loop == 0 || loop == 1 ? (
+              {loop < experiences.length - 1 ? (
                 <div class="pb-10 border-l border-gray-200 dark:border-neutral-700">
                   <AboutExperience
                     dates={experience.dates}
@@ -73,6 +81,7 @@ My ultimate goal is to master the realms of DevOps and Software Engineering, tur
       If you want to stay up to date with my work be sure to <a
         href="https://www.linkedin.com/in/josebagus/"
         target="_blank"
+        rel="noopener noreferrer"
         class="text-indigo-600 underline">connect on my linkedin</a
       >, or you can send me an <a href="mailto:josebagus4@gmail.com" class="text-indigo-600 underline"
         >email</a

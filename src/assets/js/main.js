@@ -1,7 +1,3 @@
-// Add your javascript here
-
-window.darkMode = true;
-
 const stickyClasses = ["fixed", "h-14"];
 const unstickyClasses = ["absolute", "h-20"];
 const stickyClassesContainer = [
@@ -12,164 +8,139 @@ const stickyClassesContainer = [
 	"backdrop-blur-2xl",
 ];
 const unstickyClassesContainer = ["border-transparent"];
-let headerElement = null;
 
-document.addEventListener("DOMContentLoaded", () => {
-	headerElement = document.getElementById("header");
+const $ = (id) => document.getElementById(id);
 
-	if (
-		localStorage.getItem("dark_mode") &&
-		localStorage.getItem("dark_mode") === "true"
-	) {
-		window.darkMode = false;
-		showNight();
-	} else {
-		showDay();
+function saveTheme(isDark) {
+	try {
+		localStorage.setItem("dark_mode", String(isDark));
+	} catch {
+		// Storage can be unavailable (private mode); the toggle still works for this page.
 	}
-	stickyHeaderFuncionality();
-	applyMenuItemClasses();
-	evaluateHeaderPosition();
-	mobileMenuFunctionality();
-});
+}
 
-// window.toggleDarkMode = function(){
-//     document.documentElement.classList.toggle('dark');
-//     if(document.documentElement.classList.contains('dark')){
-//         localStorage.setItem('dark_mode', true);
-//         window.darkMode = true;
-//     } else {
-//         window.darkMode = false;
-//         localStorage.setItem('dark_mode', false);
-//     }
-// }
+function evaluateHeaderPosition() {
+	const header = $("header");
+	const menu = $("menu");
+	const sticky = window.scrollY > 16;
 
-window.stickyHeaderFuncionality = () => {
-	window.addEventListener("scroll", () => {
-		evaluateHeaderPosition();
-	});
-};
-
-window.evaluateHeaderPosition = () => {
-	if (window.scrollY > 16) {
-		headerElement.firstElementChild.classList.add(...stickyClassesContainer);
-		headerElement.firstElementChild.classList.remove(
-			...unstickyClassesContainer,
-		);
-		headerElement.classList.add(...stickyClasses);
-		headerElement.classList.remove(...unstickyClasses);
-		document.getElementById("menu").classList.add("top-[56px]");
-		document.getElementById("menu").classList.remove("top-[75px]");
-	} else {
-		headerElement.firstElementChild.classList.remove(...stickyClassesContainer);
-		headerElement.firstElementChild.classList.add(...unstickyClassesContainer);
-		headerElement.classList.add(...unstickyClasses);
-		headerElement.classList.remove(...stickyClasses);
-		document.getElementById("menu").classList.remove("top-[56px]");
-		document.getElementById("menu").classList.add("top-[75px]");
+	header.firstElementChild.classList.toggle("border-transparent", !sticky);
+	for (const c of stickyClassesContainer) {
+		header.firstElementChild.classList.toggle(c, sticky);
 	}
-};
-
-document.getElementById("darkToggle").addEventListener("click", () => {
-	document.documentElement.classList.add("duration-300");
-
-	if (document.documentElement.classList.contains("dark")) {
-		localStorage.removeItem("dark_mode");
-		showDay(true);
-	} else {
-		localStorage.setItem("dark_mode", true);
-		showNight(true);
-	}
-});
+	for (const c of stickyClasses) header.classList.toggle(c, sticky);
+	for (const c of unstickyClasses) header.classList.toggle(c, !sticky);
+	menu.classList.toggle("top-[56px]", sticky);
+	menu.classList.toggle("top-[75px]", !sticky);
+}
 
 function showDay(animate) {
-	document.getElementById("sun").classList.remove("setting");
-	document.getElementById("moon").classList.remove("rising");
+	$("sun").classList.remove("setting");
+	$("moon").classList.remove("rising");
+	if (animate) $("moon").classList.add("setting");
 
-	let timeout = 0;
-
-	if (animate) {
-		timeout = 500;
-
-		document.getElementById("moon").classList.add("setting");
-	}
-
-	setTimeout(() => {
-		document.getElementById("dayText").classList.remove("hidden");
-		document.getElementById("nightText").classList.add("hidden");
-
-		document.getElementById("moon").classList.add("hidden");
-		document.getElementById("sun").classList.remove("hidden");
-
-		if (animate) {
-			document.documentElement.classList.remove("dark");
-			document.getElementById("sun").classList.add("rising");
-		}
-	}, timeout);
+	setTimeout(
+		() => {
+			$("dayText").classList.remove("hidden");
+			$("nightText").classList.add("hidden");
+			$("moon").classList.add("hidden");
+			$("sun").classList.remove("hidden");
+			if (animate) {
+				document.documentElement.classList.remove("dark");
+				$("sun").classList.add("rising");
+			}
+		},
+		animate ? 500 : 0,
+	);
 }
 
 function showNight(animate) {
-	document.getElementById("moon").classList.remove("setting");
-	document.getElementById("sun").classList.remove("rising");
+	$("moon").classList.remove("setting");
+	$("sun").classList.remove("rising");
+	if (animate) $("sun").classList.add("setting");
 
-	let timeout = 0;
-
-	if (animate) {
-		timeout = 500;
-
-		document.getElementById("sun").classList.add("setting");
-	}
-
-	setTimeout(() => {
-		document.getElementById("nightText").classList.remove("hidden");
-		document.getElementById("dayText").classList.add("hidden");
-
-		document.getElementById("sun").classList.add("hidden");
-		document.getElementById("moon").classList.remove("hidden");
-
-		if (animate) {
-			document.documentElement.classList.add("dark");
-			document.getElementById("moon").classList.add("rising");
-		}
-	}, timeout);
+	setTimeout(
+		() => {
+			$("nightText").classList.remove("hidden");
+			$("dayText").classList.add("hidden");
+			$("sun").classList.add("hidden");
+			$("moon").classList.remove("hidden");
+			if (animate) {
+				document.documentElement.classList.add("dark");
+				$("moon").classList.add("rising");
+			}
+		},
+		animate ? 500 : 0,
+	);
 }
 
-window.applyMenuItemClasses = () => {
-	const menuItems = document.querySelectorAll("#menu a");
-	for (let i = 0; i < menuItems.length; i++) {
-		if (menuItems[i].pathname === window.location.pathname) {
-			menuItems[i].classList.add("text-neutral-900", "dark:text-white");
-		}
-	}
-	//:class="{ 'text-neutral-900 dark:text-white': window.location.pathname == '{menu.url}', 'text-neutral-700 dark:text-neutral-400': window.location.pathname != '{menu.url}' }"
-};
-
-function mobileMenuFunctionality() {
-	document.getElementById("openMenu").addEventListener("click", () => {
-		openMobileMenu();
-	});
-
-	document.getElementById("closeMenu").addEventListener("click", () => {
-		closeMobileMenu();
-	});
+function syncToggleLabel(isDark) {
+	$("darkToggle").setAttribute(
+		"aria-label",
+		isDark ? "Switch to day mode" : "Switch to night mode",
+	);
 }
 
-window.openMobileMenu = () => {
-	document.getElementById("openMenu").classList.add("hidden");
-	document.getElementById("closeMenu").classList.remove("hidden");
-	document.getElementById("menu").classList.remove("hidden");
-	document.getElementById("mobileMenuBackground").classList.add("opacity-0");
-	document.getElementById("mobileMenuBackground").classList.remove("hidden");
+function openMobileMenu() {
+	$("openMenu").classList.add("hidden");
+	$("closeMenu").classList.remove("hidden");
+	$("menu").classList.remove("hidden");
+	$("openMenu").setAttribute("aria-expanded", "true");
+	$("closeMenu").setAttribute("aria-expanded", "true");
+	const bg = $("mobileMenuBackground");
+	bg.classList.add("opacity-0");
+	bg.classList.remove("hidden");
+	setTimeout(() => bg.classList.remove("opacity-0"), 1);
+	$("closeMenu").focus();
+}
 
-	setTimeout(() => {
-		document
-			.getElementById("mobileMenuBackground")
-			.classList.remove("opacity-0");
-	}, 1);
-};
+function closeMobileMenu() {
+	if ($("menu").classList.contains("hidden")) return;
+	$("closeMenu").classList.add("hidden");
+	$("openMenu").classList.remove("hidden");
+	$("menu").classList.add("hidden");
+	$("mobileMenuBackground").classList.add("hidden");
+	$("openMenu").setAttribute("aria-expanded", "false");
+	$("closeMenu").setAttribute("aria-expanded", "false");
+	$("openMenu").focus();
+}
 
-window.closeMobileMenu = () => {
-	document.getElementById("closeMenu").classList.add("hidden");
-	document.getElementById("openMenu").classList.remove("hidden");
-	document.getElementById("menu").classList.add("hidden");
-	document.getElementById("mobileMenuBackground").classList.add("hidden");
-};
+function markCurrentMenuItem() {
+	for (const item of document.querySelectorAll("#menu a")) {
+		if (item.pathname.replace(/\/$/, "") === window.location.pathname.replace(/\/$/, "")) {
+			item.classList.add("text-neutral-900", "dark:text-white");
+			item.setAttribute("aria-current", "page");
+		}
+	}
+}
+
+function init() {
+	// The <html> class is already set before paint by the inline script in the layout.
+	const isDark = document.documentElement.classList.contains("dark");
+	if (isDark) showNight();
+	else showDay();
+	syncToggleLabel(isDark);
+
+	$("darkToggle").addEventListener("click", () => {
+		document.documentElement.classList.add("duration-300");
+		const toDark = !document.documentElement.classList.contains("dark");
+		saveTheme(toDark);
+		syncToggleLabel(toDark);
+		if (toDark) showNight(true);
+		else showDay(true);
+	});
+
+	$("openMenu").addEventListener("click", openMobileMenu);
+	$("closeMenu").addEventListener("click", closeMobileMenu);
+	$("mobileMenuBackground").addEventListener("click", closeMobileMenu);
+	document.addEventListener("keydown", (e) => {
+		if (e.key === "Escape") closeMobileMenu();
+	});
+
+	markCurrentMenuItem();
+	evaluateHeaderPosition();
+	window.addEventListener("scroll", evaluateHeaderPosition, { passive: true });
+}
+
+// Bundled module scripts run after the document is parsed.
+init();

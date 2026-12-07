@@ -1,36 +1,67 @@
 ---
+import { getImage } from "astro:assets";
+import "../assets/css/main.css";
+import ogSource from "../assets/images/about.jpg";
 import Footer from "../components/footer.astro";
 import Header from "../components/header.astro";
 import SquareLines from "../components/square-lines.astro";
-const { title } = Astro.props;
+
+const SITE_NAME = "Jose Bagus Ramadhan";
+const DEFAULT_DESCRIPTION =
+	"Jo (Jose Bagus Ramadhan): DevOps and backend developer from Indonesia, building cloud infrastructure, backends, and web apps.";
+
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+const { title, description = DEFAULT_DESCRIPTION } = Astro.props;
+const fullTitle = title
+	? `${title} | ${SITE_NAME}`
+	: `${SITE_NAME} · DevOps & Backend Developer`;
+
+// Absolute URLs need `site` (set SITE_URL at build time, see astro.config.mjs).
+const canonicalURL = Astro.site
+	? new URL(Astro.url.pathname, Astro.site)
+	: undefined;
+const ogImage = await getImage({ src: ogSource, width: 1200, format: "jpeg" });
+const ogImageURL = Astro.site ? new URL(ogImage.src, Astro.site) : undefined;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{title}</title>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE_NAME} />
+    {canonicalURL && <link rel="canonical" href={canonicalURL} />}
+    {Astro.site && <link rel="sitemap" href="/sitemap-index.xml" />}
 
-    <!-- Used to add dark mode right away, adding here prevents any flicker -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {canonicalURL && <meta property="og:url" content={canonicalURL} />}
+    {ogImageURL && <meta property="og:image" content={ogImageURL} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@jolycky" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    {ogImageURL && <meta name="twitter:image" content={ogImageURL} />}
+
+    <link rel="icon" type="image/png" href="/assets/images/favicon.png" />
+
+    <!-- Dark mode is the default; only an explicit "false" opts into light. Runs before paint to avoid a flicker. -->
     <script is:inline>
-      if (typeof Storage !== 'undefined') {
-        if (
-          localStorage.getItem('dark_mode') &&
-          localStorage.getItem('dark_mode') == 'true'
-        ) {
-          document.documentElement.classList.add('dark')
+      try {
+        if (localStorage.getItem('dark_mode') === 'false') {
+          document.documentElement.classList.remove('dark')
         }
-      }
+      } catch (e) {}
     </script>
 
-    <style>
-      .prose img {
-        border-radius: 20px;
-      }
-    </style>
-    <link rel="icon" type="image/x-icon" href="../assets/images/favicon.png" />
-    <script src="../assets/css/main.css"></script>
     <Fragment set:html={import.meta.env.HEADER_INJECT} />
   </head>
   <body class="antialiased bg-white dark:bg-neutral-950">
